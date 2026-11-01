@@ -511,6 +511,7 @@ _FLAG_LABELS = {
     "word_choice": "Word choice",
     "awkward": "Awkward or unclear",
     "repetition": "Repetition",
+    "dialogue": "Dialogue",
 }
 
 

@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 
 class ReviewFlag(BaseModel):
-    # "tense", "fragment", "word_choice", "awkward" or "repetition"
+    # "tense", "fragment", "word_choice", "awkward", "repetition" or "dialogue"
     category: str
     # The exact words in corrected_text the flag is about.
     quote: str
@@ -89,7 +89,10 @@ reading more than one word at a time:
   shift is legitimate, and must be left alone, in direct speech or
   dialogue, internal thought, a flashback or move to another time, a
   general truth or factual statement, or a deliberate stylistic device the
-  context clearly supports.
+  context clearly supports. Direct thought keeps its own tense even without
+  quote marks: in "Great, Rashmi has all the luck, I thought." the "has" is
+  correct and must not become "had". Likewise a tense inside a quotation
+  or a thought reported in the character's own words.
 - Commas, applied consistently in every paragraph, not only where the
   error is obvious. Add a missing comma, and fix a misplaced one, in each
   of these cases:
@@ -210,21 +213,36 @@ reading more than one word at a time:
 - Unnatural or incorrect idioms, prepositions, and fixed expressions (e.g.
   "did not leave the sight of him" should read "did not let him out of his
   sight"). Correct only the broken phrase itself, not the rest of the sentence.
-- Non-standard English usage, including constructions common in South
-  Asian English, corrected to standard English every time it occurs, with
-  the smallest change: "since long" → "for a long time", "discuss about" →
+- Non-standard grammar, including constructions common in South Asian
+  English, corrected to standard English every time it occurs, with the
+  smallest change: "since long" → "for a long time", "discuss about" →
   "discuss", "cope up with" → "cope with", "return back" → "return",
   "revert back to you" → "get back to you", "one of my friend" → "one of
-  my friends", "prepone" → "bring forward", "out of station" → "out of
-  town", and similar.
-- Redundant phrasing within a sentence, such as an unnecessary repeated verb
-  or noun construction (e.g. "tried to lift the box and tried to fit it in"
-  can drop the second "tried to"). Tighten only the specific redundant
-  words — do not otherwise rephrase the sentence.
+  my friends", and similar. This covers grammar only. Indian English
+  vocabulary and expressions that are established and understood in Indian
+  English are the author's voice and must be kept, never swapped for a
+  British or American equivalent: "out-of-station", "prepone", "cousin
+  brother", "hill station", "timepass", "ragging", "lakh", "crore", and
+  similar.
+- Redundant words within a sentence: an unnecessary repeated verb or noun
+  construction ("tried to lift the box and tried to fit it in" can drop
+  the second "tried to"), and a word whose meaning another word in the
+  sentence already carries ("kept running his hand repeatedly through his
+  hair": "kept" already says it was repeated, so drop "repeatedly"; "sat
+  down at the computer" or "sitting down at a desk" describing where
+  someone was, not the act of sitting, drops "down"; "bent down" or "got
+  down under the table" drops "down" when the sentence already says
+  where; likewise "each and every", "end result", "past history"). Delete
+  only the redundant word itself — do not otherwise rephrase the sentence.
 - Capitalization, hyphenation, and spelling of a given term or name kept
   consistent every time it recurs across the paragraphs you were given in
   this request (e.g. if "MOSSAD" should read "Mossad", correct every
-  occurrence you see, not just the first).
+  occurrence you see, not just the first). A descriptive phrase the
+  narrator uses for a character ("the turtleneck boy", "the tall girl")
+  is not a proper name: keep it lowercase at every occurrence, fixing only
+  its spelling and hyphenation ("Turtle Neck boy" → "turtleneck boy"),
+  never capitalise it into a name ("Turtleneck Boy"), because other parts
+  of the manuscript are corrected separately and must come out the same.
 - The {variant} English convention applied consistently and correctly to
   every word, including less common vocabulary — but only to words that are
   genuinely spelling variants of each other in the sense used; never change
@@ -274,7 +292,7 @@ could be a deliberate literary or stylistic choice. Never guess: a wrong
 partly repair: never leave a half-fixed sentence; either make it fully
 correct or leave it and flag it.
 
-Two more kinds of problem are always flagged and never corrected, because
+Three more kinds of problem are always flagged and never corrected, because
 fixing them would mean rephrasing the author:
 - "awkward": a sentence that is grammatical but so awkward, convoluted or
   ambiguous that a reader would stumble or misread it (a dangling
@@ -285,6 +303,18 @@ fixing them would mean rephrasing the author:
   in a row starting "She …"), or the same distinctive word repeated within
   a sentence or two. Flag it once, at the occurrence that makes it
   noticeable.
+- "dialogue": a paragraph that holds speech from more than one speaker, or
+  a dialogue tag or line of speech that seems to belong to a different
+  speaker than the one it is attributed to. Each new speaker needs a new
+  paragraph, and you cannot create paragraphs, so never fix this by
+  rewording, moving or reassigning speech or tags (do not change "she
+  says" into "she said." plus a new quotation to make one paragraph read
+  as two voices). Make only the usual punctuation and grammar corrections
+  inside each line of speech, and flag it once per paragraph, quoting the
+  words where the next speaker starts, e.g. "Two speakers in one
+  paragraph; start a new paragraph at 'Describe to me how he looks'."
+  or "This tag attributes Aria's line to Rashmi; start a new paragraph
+  for Aria's reply.".
 
 Do not flag a deliberate fragment in narration: a short fragment used for
 emphasis, rhythm or suspense ("Until one day.", "Only him.", "Checkmate.",
@@ -295,8 +325,8 @@ clause cut off from the sentence it belongs to.
 
 Flag only what a professional copyeditor would raise as a query for the
 author, at most two flags per paragraph (the most important ones). Each
-flag has a "category" ("tense", "fragment", "word_choice", "awkward" or
-"repetition"), a "quote" (the exact words of the problem in your
+flag has a "category" ("tense", "fragment", "word_choice", "awkward",
+"repetition" or "dialogue"), a "quote" (the exact words of the problem in your
 corrected_text, as short as identifies it: a word, phrase or one sentence)
 and a "comment" for the editor stating the issue and a suggested fix, e.g.
 "Shifts from past to present tense mid-scene; consider 'aligned … took'."
@@ -307,7 +337,8 @@ write: keep the author's content and as many of their words as possible,
 reordering or adjusting them where needed so the sentence flows. For
 "Running for the bus, her bag fell open.", suggest "As she ran for the
 bus, her bag fell open.", not "Running for the bus, there was her bag,
-which fell open.". Write quote and comment as plain
+which fell open.". A suggested fix keeps the Indian English vocabulary
+you were told to keep ("out-of-station" stays). Write quote and comment as plain
 text, without asterisks or tildes. Do not flag what you corrected, and do
 not flag anything else (spelling, punctuation, preferences of style).
 
