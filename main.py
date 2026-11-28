@@ -269,8 +269,55 @@ def _restore_corrupted_words(original: str, corrected: str) -> str:
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         old, new = "".join(old_tokens[i1:i2]), "".join(new_tokens[j1:j2])
         corrupted = tag == "replace" and i2 - i1 == 1 and old[0].isalnum() and _is_corrupted_word(old, new)
-        out.append(old if corrupted else new)
+        if corrupted:
+            new = old
+        elif tag == "replace":
+            new = "".join(_keep_initials(old_tokens[i1:i2], new_tokens[j1:j2]))
+        out.append(new)
     return "".join(out)
+
+
+def _is_initial(token: str) -> bool:
+    return len(token) == 1 and token.isupper() and token.isalpha()
+
+
+def _keep_initials(old: list[str], new: list[str]) -> list[str]:
+    """A person's initials keep their letters: "Aneesh J R" came back as
+    "J.P." on a title page (Nov 2026), and Gemini can't know them. When a
+    changed stretch has the same number of capital initials before and
+    after, the old letters go back in order and the rest of the edit
+    (added full stops) stays."""
+    old_initials = [t for t in old if _is_initial(t)]
+    if not old_initials or len(old_initials) != sum(map(_is_initial, new)):
+        return new
+    letters = iter(old_initials)
+    return [next(letters) if _is_initial(t) else t for t in new]
+
+
+# British "practice" (noun) vs "practise" (verb). Gemini kept turning the
+# noun into the verb ("without practise", "Practise makes a man perfect",
+# Prakash Shah, Nov 2026). After one of these words it can only be the noun.
+# Only this word is handled, and only where the preceding word decides it;
+# every other spelling choice stays with the model (no dictionary pass).
+_PRACTISE_AS_NOUN_RE = re.compile(
+    r"\b(a|the|this|that|my|your|his|her|its|our|their|of|without|through|in|"
+    r"with|from|by|for|regular|daily|constant|enough|more|much|less|some|no|"
+    r"medical|private|good|bad|best|common|standard|general|clinical)(\s+)practis(e|es)\b",
+    re.IGNORECASE,
+)
+# ... and before one of these verbs it is the subject ("Practise makes a man
+# perfect", "Practise turns effort into instinct").
+_PRACTISE_AS_SUBJECT_RE = re.compile(
+    r"\b(P|p)ractise(\s+(?:makes|is|was|has|helps|turns|leads|matters|builds)\b)"
+)
+
+
+def _fix_practise_as_noun(text: str) -> str:
+    def noun(m: re.Match) -> str:
+        p = "P" if m.group(0)[len(m.group(1)) + len(m.group(2))] == "P" else "p"
+        return f"{m.group(1)}{m.group(2)}{p}ractic{m.group(3)}"
+    text = _PRACTISE_AS_NOUN_RE.sub(noun, text)
+    return _PRACTISE_AS_SUBJECT_RE.sub(r"\1ractice\2", text)
 
 
 # Quote marks. The style (single or double) is set once for the whole
@@ -495,10 +542,12 @@ async def _classify_italic_candidates(candidates: dict[str, str], style_guide_te
         await client.aio.aclose()
 
 
-def _postprocess(original: str, corrected: str, quote_style: str, dash_style: str) -> str:
+def _postprocess(original: str, corrected: str, quote_style: str, dash_style: str, variant: str) -> str:
     """Code-level fixes to Gemini's text, before the italic markers are
     stripped (none of them touch a * or ~)."""
     corrected = _restore_corrupted_words(original, tc.sanitize_for_xml(corrected))
+    if variant == "British":
+        corrected = _fix_practise_as_noun(corrected)
     corrected = _curl_introduced_straight_quotes(original, corrected)
     corrected = _normalise_dashes(_convert_quotes(corrected, quote_style), dash_style)
     corrected = _fix_dialogue_tags(_MULTI_SPACE_RE.sub(" ", corrected))
@@ -509,7 +558,12 @@ _FLAG_LABELS = {
     "tense": "Tense",
     "fragment": "Sentence fragment",
     "word_choice": "Word choice",
-    "awkward": "Awkward or unclear",
+    "dangling_modifier": "Dangling modifier",
+    "unclear_reference": "Unclear reference",
+    "parallelism": "Faulty parallelism",
+    "logic": "Contradiction or logic",
+    "duplicate": "Duplicated text",
+    "awkward": "Awkward construction",
     "repetition": "Repetition",
     "dialogue": "Dialogue",
 }
@@ -708,7 +762,7 @@ def process_document(
         if not extraction.text or i not in corrected_by_id:
             continue
         try:
-            raw_corrected_text = _postprocess(extraction.text, corrected_by_id[i], quote_style, dash_style)
+            raw_corrected_text = _postprocess(extraction.text, corrected_by_id[i], quote_style, dash_style, variant)
             corrected_text, italic_spans, foreign_spans = tc.strip_italic_markers(raw_corrected_text)
             foreign_terms |= {corrected_text[s:e].casefold() for s, e in foreign_spans}
             if corrected_text == extraction.text and not italic_spans:
@@ -752,7 +806,7 @@ def process_document(
                 retry_result, retry_failed = outcome
                 failed_ids |= retry_failed
                 raw_retried_text = _postprocess(
-                    extraction.text, retry_result.get(i, prep.raw_corrected_text), quote_style, dash_style
+                    extraction.text, retry_result.get(i, prep.raw_corrected_text), quote_style, dash_style, variant
                 )
                 retried_text, retried_spans, retried_foreign = tc.strip_italic_markers(raw_retried_text)
                 foreign_terms |= {retried_text[s:e].casefold() for s, e in retried_foreign}

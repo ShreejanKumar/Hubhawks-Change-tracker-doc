@@ -13,8 +13,10 @@ History: `C:/Users/kumar/Downloads/README.md` (local, not in the repo) §4.3, §
 ## Who decides what
 
 - The **user-selected variant alone** (British/American) decides: spelling variant (-ise/-ize,
-  -our/-or…), punctuation placement against the closing quote, and preterite forms (BrE
-  dreamt/learnt/burnt vs AmE -ed). These rules live **only in the system prompt**.
+  -our/-or…, per cent/percent), punctuation placement against the closing quote, the serial comma
+  (BrE omitted unless needed for clarity, AmE always; client's rules doc, Nov 2026), and preterite
+  forms (BrE dreamt/learnt/burnt vs AmE -ed). Variant conventions never touch quotations, titles of
+  published works (references keep their printed spelling) or people's names. These rules live **only in the system prompt**.
 - The **quote-mark style** (single/double) is set in code for the whole manuscript (user's decision,
   Oct 2026): `main._quote_style` counts the opening quote marks of each kind in the original text, the
   majority wins (tie → variant default: British single, American double), and `_convert_quotes`

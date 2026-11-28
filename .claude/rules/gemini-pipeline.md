@@ -39,7 +39,9 @@ History: `C:/Users/kumar/Downloads/README.md` (local, not in the repo) §4.5, §
 ## Per-paragraph post-processing (`main.py`)
 
 Passes in `process_document`:
-1. Per paragraph: `_postprocess` (`sanitize_for_xml` → `_restore_corrupted_words` →
+1. Per paragraph: `_postprocess` (`sanitize_for_xml` → `_restore_corrupted_words` (also puts back
+   a person's initials Gemini swapped, J R → J.P.) → British only: `_fix_practise_as_noun` (practise →
+   practice after a determiner/preposition or before makes/is/turns…; that word only) →
    `_curl_introduced_straight_quotes` → `_convert_quotes` → `_normalise_dashes` → collapse double
    spaces → `_fix_dialogue_tags` (“Why?” She asked → she asked; speech verbs only, so action beats
    keep their capital) → `_restore_edge_whitespace`) → `strip_italic_markers` → `changed_token_ratio` → decide whether the
@@ -87,8 +89,11 @@ Every paragraph step is inside its own try/except. A failure adds it to `failed_
   comes back in the paragraph's `flags` (`category`, `quote`, `comment`) and becomes a Word comment
   (`tc.add_review_comment`), never a guessed edit. A sentence Gemini can only partly repair is
   flagged, never half-fixed.
-- `awkward` (grammatical but tangled or ambiguous) and `repetition` (noticeably repeated sentence
-  structure or word) are always flags, never edits: fixing them would mean rephrasing the author.
+- Readability problems (`dangling_modifier`, `unclear_reference`, `parallelism`, `logic`, `duplicate`,
+  `awkward` as the catch-all) and `repetition` are always flags, never edits: fixing them would mean
+  rephrasing the author. Client (Nov 2026): 13 of 27 comments were a generic "Awkward or unclear", so
+  categories are specific. Mechanical errors with one fix (articles, number style) are corrected,
+  never flagged, and comments explain the issue and give a rewording without stock phrasing.
 - Deliberate fragments in narration ("Until one day.", "Only him.") are not flagged; the client's
   file had several such flags. At most two flags per paragraph.
 - `main._plain` strips `*`/`~` markers from a flag's quote and comment (a marker in the quote made it

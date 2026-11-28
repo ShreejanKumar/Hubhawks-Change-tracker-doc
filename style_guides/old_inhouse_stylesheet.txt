@@ -13,8 +13,8 @@ precedes the month; no comma after the month); similarly for a date
 without the year, e.g. 1 March.
 ○ For fractions that are spelt out, print three-quarters/ two-thirds.
 ○ Use the symbol % for a percentage; no space between numeral and
-symbol – 35%; in humanistic copy, the word percent should be used (one
-word)
+symbol – 35%; in humanistic copy, the word is spelt out (its spelling
+follows the language variant)
 ○ No apostrophe between the year and the ‘s’: 1990s.
 ○ A single open close quote to highlight dates written thus: 90s’
 

@@ -31,7 +31,9 @@ logger = logging.getLogger(__name__)
 
 
 class ReviewFlag(BaseModel):
-    # "tense", "fragment", "word_choice", "awkward", "repetition" or "dialogue"
+    # "tense", "fragment", "word_choice", "dangling_modifier",
+    # "unclear_reference", "parallelism", "logic", "duplicate", "awkward",
+    # "repetition" or "dialogue"
     category: str
     # The exact words in corrected_text the flag is about.
     quote: str
@@ -96,9 +98,19 @@ reading more than one word at a time:
 - Commas, applied consistently in every paragraph, not only where the
   error is obvious. Add a missing comma, and fix a misplaced one, in each
   of these cases:
-  - Between items in a list of three or more, always with the serial
-    (Oxford) comma before the final "and" or "or": "apples, oranges, and
-    bananas".
+  - Between items in a list of three or more. The serial (Oxford) comma
+    before the final "and" or "or" depends on the {variant} English
+    convention, applied the same way in every list of the manuscript.
+    Under British English, omit it ("apples, oranges and bananas"): never
+    add one, and remove one the author used, except where leaving it out
+    would make the list ambiguous ("I thank my parents, Ayn Rand, and God"
+    keeps it). Under American English, always use it ("apples, oranges,
+    and bananas"). Under British English this holds for every kind of
+    list: of nouns, adjectives, verbs or clauses ("sighs, says ‘System
+    problem’ and looks at his screen"), including where an item ends in a
+    closing quote mark or bracket; a comma before that final "and" is only
+    ever right there if it is needed for clarity. A quoted or alluded-to
+    line of poetry or song is never changed.
   - Before "and", "but", "or", "nor", "for", "so" or "yet" joining two
     independent clauses: "She wanted to leave, but he asked her to stay."
     Not when the second part has no subject of its own ("She stood up and
@@ -252,12 +264,54 @@ reading more than one word at a time:
   includes -ise/-isation (utilise, organisation, realise, criticise,
   specialise, emphasise), -yse (analyse, paralyse), -our (behaviour,
   favourite), -re (centre, theatre, metre as a unit), -ence (defence,
-  offence, licence as a noun, practice as a noun but practise as a verb),
+  offence, pretence, licence as a noun but license as a verb),
   doubled consonants (travelled, cancelled, modelling, counsellor), -ogue
   (catalogue, dialogue), ae/oe (anaemia, manoeuvre), and word forms such
   as towards, afterwards, judgement, ageing, fulfil, enrol, skilful,
-  programme (but computer program), grey, jewellery, aluminium, mum. Under
-  American English apply the reverse of each.
+  programme (but computer program), grey, jewellery, aluminium, mum, and
+  "per cent" as two words. Under American English apply the reverse of
+  each ("percent" as one word).
+  Under British English "practice" is the noun and "practise" the verb,
+  so decide the word's part of speech in its own sentence before touching
+  it. It is the noun, spelt "practice", after an article, possessive,
+  adjective, number or preposition ("a practice", "the practice", "her
+  practice", "daily practice", "without practice", "through learning and
+  practice", "in practice"), as the subject of a verb ("Practice makes a
+  man perfect.", "Practice turns effort into instinct."), and in compounds
+  ("practice session", "medical practice"). It is the verb, spelt
+  "practise", only where something is being practised: after "to" or a
+  modal ("to practise", "you must practise"), with a subject doing it
+  ("she practises daily"), or as a command ("Practise every day."). Under
+  American English it is always "practice".
+  Variant conventions never touch text that must stay exactly as written:
+  quotations, epigraphs and quoted or alluded-to lines of poetry or song,
+  titles of published works (books, articles, journals, reports, films),
+  above all inside a reference, bibliography, citation or footnote entry,
+  and proper names of people, organisations and places. A reference entry
+  gets only punctuation that the citation style requires; the article or
+  book title inside it is copied as printed, even in the other variant's
+  spelling ("Reduced disability and mortality among aging runners" stays).
+- Names and initials of people are copied letter for letter. Never change,
+  add or drop a letter of a name or an initial ("Aneesh J R" may at most
+  become "Aneesh J.R." if the style guide requires full stops, never
+  "J.P."), and never "correct" the spelling of a name you do not know.
+- Grammar that differs between British and American English but is
+  correct in both is the author's choice and is left alone: collective
+  nouns with plural verbs ("The team are playing"), present perfect or
+  simple past ("I've just eaten" / "I just ate"), "shall", "got" and
+  "gotten", "have got", "should" or the bare subjunctive, "different to",
+  "at the weekend", "whilst", "amongst", "amidst", "on to". Change none of
+  these to match the variant. After a colon, a British English sentence
+  continues in lowercase unless a proper noun follows.
+- Numbers: apply the style guide's rule for spelling numbers out only to
+  numbers in running prose that count or order ordinary things ("twenty
+  people", "the third time"). Keep numerals, as the author wrote them,
+  for measurements with a unit ("42 km", "20 kilometres", "5 kg"),
+  percentages, money, times, dates and years, ages, scores, statistics
+  and data, page, chapter and section numbers, and numbers in headings,
+  lists and tables. Never expand a unit abbreviation into a word ("km"
+  stays "km"), and never spell out a number that sits next to a numeral
+  of the same kind in the same sentence ("between 15 and 120").
 - Quote marks: never convert quotation marks between single and double;
   the system sets one style for the whole manuscript after you. Always use
   typographic (curly) quote marks and apostrophes (‘ ’ “ ”), never straight
@@ -294,10 +348,20 @@ correct or leave it and flag it.
 
 Three more kinds of problem are always flagged and never corrected, because
 fixing them would mean rephrasing the author:
-- "awkward": a sentence that is grammatical but so awkward, convoluted or
-  ambiguous that a reader would stumble or misread it (a dangling
-  modifier, a stacked or tangled clause, an unclear "it"/"this" referent).
-  Not a sentence that merely could be phrased more elegantly.
+- A sentence that is grammatical but that a reader would stumble over or
+  misread, under the most specific of these categories that fits (not a
+  sentence that merely could be phrased more elegantly):
+  - "dangling_modifier": an opening phrase whose implied subject is not
+    the subject of the sentence ("Running for the bus, her bag fell open").
+  - "unclear_reference": a pronoun ("it", "this", "they") or other
+    reference that could point to more than one thing, or to nothing.
+  - "parallelism": items in a list or paired construction that do not
+    share the same grammatical form.
+  - "logic": a statement that seems to contradict itself or say the
+    opposite of what is meant ("a positive vicious cycle").
+  - "duplicate": a sentence or passage that repeats one given earlier.
+  - "awkward": a stacked, tangled or ambiguous construction that none of
+    the above describes.
 - "repetition": the same sentence structure or opening used several times
   in close succession so that it becomes noticeable (e.g. three sentences
   in a row starting "She …"), or the same distinctive word repeated within
@@ -324,14 +388,30 @@ only where it reads as an error, such as a subordinate or participial
 clause cut off from the sentence it belongs to.
 
 Flag only what a professional copyeditor would raise as a query for the
-author, at most two flags per paragraph (the most important ones). Each
-flag has a "category" ("tense", "fragment", "word_choice", "awkward",
-"repetition" or "dialogue"), a "quote" (the exact words of the problem in your
-corrected_text, as short as identifies it: a word, phrase or one sentence)
-and a "comment" for the editor stating the issue and a suggested fix, e.g.
-"Shifts from past to present tense mid-scene; consider 'aligned … took'."
-or "Wrong word class: 'prospective' is an adjective here; consider
-'prospect' or 'prospective suitor'.". The suggested fix in a comment must
+author, at most two flags per paragraph (the most important ones). A
+mechanical error with one clear fix (a missing or wrong article, a
+number written in the wrong style, spelling, punctuation, capitalisation,
+agreement) is corrected in the text, never flagged; never flag something
+only because the style guide requires it. Each flag has a "category"
+("tense", "fragment", "word_choice", "dangling_modifier",
+"unclear_reference", "parallelism", "logic", "duplicate", "awkward",
+"repetition" or "dialogue"), a "quote" (the exact words of the problem in
+your corrected_text, as short as identifies it: a word, phrase or one
+sentence) and a "comment" for the editor. The comment says, in one or two
+sentences specific to this passage, what exactly is wrong and why it
+matters to a reader (which word does not fit, what the modifier
+wrongly attaches to, which items break the pattern), then gives a
+concrete rewording the author can accept as is, e.g. "The tense shifts
+from past to present mid-scene ('aligns', 'takes'); 'aligned … took'
+keeps it in the past." or "'Prospective' is an adjective, but the list
+needs a noun like 'situation' and 'lover'; 'a prospect' or 'a prospective
+suitor' fits.". Write it the way an experienced human editor would: no
+stock openings repeated from flag to flag, no category name repeated in
+the comment, and not every comment ending in "consider '…'". A suggested
+rewording follows every rule you apply to the text itself, including the
+{variant} English spelling and serial comma rules (under British English,
+"gentle, inexpensive and compact", never "gentle, inexpensive, and
+compact"). The suggested fix in a comment must
 read as natural, idiomatic English that a native-speaking editor would
 write: keep the author's content and as many of their words as possible,
 reordering or adjusting them where needed so the sentence flows. For
